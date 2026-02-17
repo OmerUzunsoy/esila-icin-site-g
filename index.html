@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Esila ❤️‍🔥 20 Vaka Sürümü</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --primary: #ff4081; /* Aşk Pembesi */
+            --secondary: #03dac6;
+            --error: #cf6679;
+            --success: #00e676;
+            --text: #e0e0e0;
+            --panel-bg: #161616;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* --- 1. ANA MENÜ (AŞK TASARIMI) --- */
+        #main-menu {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(135deg, #2a0a16 0%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 90%;
+            max-width: 600px;
+        }
+        .menu-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-btn:hover { 
+            background: rgba(255, 64, 129, 0.15); 
+            transform: translateY(-5px); 
+            border-color: var(--primary); 
+            box-shadow: 0 10px 20px rgba(255, 64, 129, 0.2);
+        }
+        .menu-icon { font-size: 3.5rem; margin-bottom: 10px; display: block; }
+        .menu-title { font-size: 1.1rem; font-weight: bold; color: #fff; }
+        .menu-desc { font-size: 0.75rem; color: #aaa; margin-top: 5px; }
+
+        /* --- 2. ORTAK EKRAN YAPISI --- */
+        .screen { display: none; height: 100%; flex-direction: column; }
+        
+        .header-bar {
+            padding: 15px; background: #000; display: flex; 
+            justify-content: space-between; align-items: center; 
+            border-bottom: 2px solid #333; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .back-btn {
+            background: #333; color: white; border: none; padding: 10px 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        .new-btn {
+            background: var(--primary); color: white; border: none; padding: 10px 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+
+        /* --- 3. SİMÜLASYON İÇİ --- */
+        .monitor-row {
+            display: flex; justify-content: space-around; background: #080808; padding: 10px 0;
+            font-family: 'Courier New', monospace; border-bottom: 1px solid #333;
+        }
+        .vital-box { text-align: center; width: 20%; }
+        .v-lbl { font-size: 0.65rem; color: #888; display: block; }
+        .v-val { font-size: 1.6rem; font-weight: bold; color: var(--success); }
+        .v-val.crit { color: var(--error); animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+
+        .sim-stage {
+            flex: 1; display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; position: relative; 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+        }
+
+        .patient-card {
+            text-align: center; width: 85%; padding: 20px; 
+            background: rgba(255,255,255,0.05); border-radius: 20px; border: 1px solid #444;
+        }
+        
+        /* Kontrol Paneli */
+        .controls { height: 45vh; background: var(--panel-bg); display: flex; flex-direction: column; border-top: 2px solid #333; }
+        .tabs { display: flex; background: #000; }
+        .tab-link { flex: 1; padding: 15px; background: transparent; color: #666; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-weight: bold; transition:0.3s; }
+        .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); background: #1a1a1a; }
+        
+        .action-grid { display: none; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px; overflow-y: auto; }
+        .action-grid.active { display: grid; }
+        
+        .cmd-btn {
+            background: #252525; color: white; border: 1px solid #333; border-radius: 12px;
+            padding: 12px; text-align: left; cursor: pointer; display: flex; align-items: center;
+            transition: 0.2s; position: relative;
+        }
+        .cmd-btn:active { transform: scale(0.96); background: #333; }
+        .cmd-icon { font-size: 1.8rem; margin-right: 12px; min-width: 35px; text-align: center; }
+        .cmd-info div:first-child { font-weight: bold; font-size: 0.95rem; }
+        .cmd-info div:last-child { font-size: 0.7rem; color: #aaa; }
+
+        /* Loader & Toast */
+        .loader {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.85); display: none; flex-direction: column; 
+            align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(5px);
+        }
+        .bar { width: 60%; height: 8px; background: #333; border-radius: 4px; margin-top: 15px; overflow:hidden; }
+        .fill { height: 100%; background: var(--primary); width: 0%; transition: width linear; }
+
+        .toast {
+            position:absolute; top:20px; background: #222; color: #fff; padding: 10px 20px; 
+            border-radius: 20px; opacity:0; transition:0.4s; transform: translateY(-20px);
+            border-left: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.5); pointer-events: none; z-index: 60;
+        }
+
+        /* --- QUIZ & CALC STYLES --- */
+        .content-box { padding: 30px; text-align: center; max-width: 600px; margin: 0 auto; width: 90%; }
+        .quiz-opt { 
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 15px; margin: 10px 0; 
+            background: #222; color: white; border: 2px solid #333; border-radius: 12px; 
+            cursor: pointer; text-align: left; transition:0.3s;
+        }
+        .quiz-opt.correct { border-color: var(--success); color: var(--success); background: rgba(0,230,118,0.1); }
+        .quiz-opt.wrong { border-color: var(--error); color: var(--error); background: rgba(207,102,121,0.1); }
+
+    </style>
+</head>
+<body>
+
+    <div id="main-menu">
+        <div style="font-size: 4rem; margin-bottom: 0px; animation: float 3s infinite;">👩‍⚕️</div>
+        <h1 style="color:white; margin-bottom:5px; text-shadow: 0 0 15px rgba(255, 64, 129, 0.6);">Esila ❤️‍🔥 Simülasyon</h1>
+        <p style="color:#bbb; margin-bottom:40px;">2. Sınıf Hemşirelik | 20 Farklı Vaka</p>
+        
+        <div class="menu-grid">
+            <div class="menu-btn" onclick="openSim()">
+                <span class="menu-icon">🚑</span>
+                <div class="menu-title">Klinik Simülasyon</div>
+                <div class="menu-desc">Acil, Dahiliye, Cerrahi</div>
+            </div>
+            <div class="menu-btn" onclick="openCalc()">
+                <span class="menu-icon">💊</span>
+                <div class="menu-title">Doz Hesaplama</div>
+                <div class="menu-desc">İlaç Matematiği</div>
+            </div>
+            <div class="menu-btn" onclick="openQuiz()">
+                <span class="menu-icon">📚</span>
+                <div class="menu-title">Sınav Modu</div>
+                <div class="menu-desc">Teorik Bilgi Testi</div>
+            </div>
+            <div class="menu-btn" onclick="alert('Seninle Gurur Duyuyorum Esila! ❤️‍🔥')">
+                <span class="menu-icon">✨</span>
+                <div class="menu-title">Motivasyon</div>
+                <div class="menu-desc">Tıkla Gör</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-sim" class="screen">
+        <div class="header-bar">
+            <button class="back-btn" onclick="goHome()">🏠 Menü</button>
+            <div style="font-weight:bold; color:white;">Hasta Takip Ekranı</div>
+            <button class="new-btn" onclick="newPatient()">🔄 Yeni Vaka Çek</button>
+        </div>
+
+        <div class="monitor-row">
+            <div class="vital-box"><span class="v-lbl">NABIZ</span><div id="v-hr" class="v-val">--</div></div>
+            <div class="vital-box"><span class="v-lbl">TANSİYON</span><div id="v-bp" class="v-val">--</div></div>
+            <div class="vital-box"><span class="v-lbl">SPO2</span><div id="v-spo2" class="v-val">--</div></div>
+            <div class="vital-box"><span class="v-lbl">ATEŞ</span><div id="v-temp" class="v-val">--</div></div>
+            <div class="vital-box"><span class="v-lbl">ŞEKER</span><div id="v-sugar" class="v-val" style="color:#666;">?</div></div>
+        </div>
+
+        <div class="sim-stage">
+            <div class="loader" id="loader">
+                <div style="font-size:3rem;">⚡</div>
+                <h3 id="loader-txt" style="color:white; margin:10px 0;">Müdahale Yapılıyor...</h3>
+                <div class="bar"><div class="fill" id="load-fill"></div></div>
+            </div>
+            <div class="toast" id="toast">Bildirim</div>
+
+            <div class="patient-card">
+                <div style="font-size: 4rem;" id="p-emoji">😐</div>
+                <h2 id="p-name" style="margin:5px 0; color:white;">Vaka Bekleniyor...</h2>
+                <p id="p-comp" style="font-style:italic; color:#bbb; background:rgba(255,255,255,0.05); padding:10px; border-radius:10px;">--</p>
+                <div id="p-status" style="margin-top:10px; font-weight:bold; color:#666;">DURUM: --</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="tabs">
+                <button class="tab-link active" onclick="tab('assess')">🔍 TANI</button>
+                <button class="tab-link" onclick="tab('care')">🛏️ BAKIM</button>
+                <button class="tab-link" onclick="tab('meds')">💊 TEDAVİ</button>
+            </div>
+
+            <div id="assess" class="action-grid active">
+                <button class="cmd-btn" onclick="act('anamnez', 1)">
+                    <div class="cmd-icon">🗣️</div><div class="cmd-info"><div>Anamnez Al</div><div>Hikayeyi dinle</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('gluko', 1.5)">
+                    <div class="cmd-icon">🩸</div><div class="cmd-info"><div>Şeker Ölç</div><div>Parmaktan KŞ</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('ekg', 3)">
+                    <div class="cmd-icon">📈</div><div class="cmd-info"><div>EKG Çek</div><div>Ritim analizi</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('dinle', 2)">
+                    <div class="cmd-icon">🩺</div><div class="cmd-info"><div>Oskültasyon</div><div>Akciğer/Kalp dinle</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('ates', 1)">
+                    <div class="cmd-icon">🌡️</div><div class="cmd-info"><div>Ateş Ölç</div><div>Termometre</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('palpasyon', 2)">
+                    <div class="cmd-icon">🖐️</div><div class="cmd-info"><div>Fizik Muayene</div><div>Karın/Cilt kontrolü</div></div>
+                </button>
+            </div>
+
+            <div id="care" class="action-grid">
+                <button class="cmd-btn" onclick="act('damar', 3)">
+                    <div class="cmd-icon">💉</div><div class="cmd-info"><div>Damar Yolu</div><div>Pembe anjioket</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('oksijen', 2)">
+                    <div class="cmd-icon">💨</div><div class="cmd-info"><div>Oksijen (4L)</div><div>Maske desteği</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('pozisyon', 2)">
+                    <div class="cmd-icon">🛏️</div><div class="cmd-info"><div>Fowler Pozisyon</div><div>Yarı oturur</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('sok', 2)">
+                    <div class="cmd-icon">🦶</div><div class="cmd-info"><div>Şok Pozisyonu</div><div>Ayakları kaldır</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('sivi', 3)">
+                    <div class="cmd-icon">💧</div><div class="cmd-info"><div>Serum Tak (SF)</div><div>İzotonik yükleme</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('npo', 1)">
+                    <div class="cmd-icon">🚫</div><div class="cmd-info"><div>NPO (Aç Bırak)</div><div>Oral alımı kes</div></div>
+                </button>
+            </div>
+
+            <div id="meds" class="action-grid">
+                <button class="cmd-btn" onclick="act('parol', 2)">
+                    <div class="cmd-icon">💊</div><div class="cmd-info"><div>Parol/Ağrı Kesici</div><div>Ağrı ve Ateş</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('antibiyotik', 3)">
+                    <div class="cmd-icon">🦠</div><div class="cmd-info"><div>Antibiyotik</div><div>Enfeksiyon</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('lasix', 2)">
+                    <div class="cmd-icon">🚽</div><div class="cmd-info"><div>Lasix</div><div>Ödem atıcı</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('insulin', 2)">
+                    <div class="cmd-icon">💉</div><div class="cmd-info"><div>İnsülin</div><div>Şeker düşürücü</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('dilalti', 1)">
+                    <div class="cmd-icon">👅</div><div class="cmd-info"><div>Dilaltı (İsordil)</div><div>Göğüs ağrısı</div></div>
+                </button>
+                <button class="cmd-btn" onclick="act('pantpas', 2)">
+                    <div class="cmd-icon">🛡️</div><div class="cmd-info"><div>Mide Koruyucu</div><div>Ülser/Kanama</div></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-calc" class="screen">
+        <div class="header-bar"><button class="back-btn" onclick="goHome()">🏠 Çıkış</button><h3>İlaç Matematiği</h3><div></div></div>
+        <div class="sim-stage" style="background:var(--bg);">
+            <div class="content-box" style="background:#1e1e1e; border-radius:20px;">
+                <div style="font-size:3rem; margin-bottom:20px;">🧮</div>
+                <div id="calc-q" style="font-size:1.3rem; margin-bottom:30px; line-height:1.6; text-align:left;">Soru...</div>
+                <input type="number" id="calc-in" placeholder="ml" style="padding:15px; font-size:1.5rem; width:120px; text-align:center; border-radius:10px; border:2px solid #333; background:#000; color:white; margin-bottom:20px;">
+                <div style="display:flex; gap:10px; justify-content:center;">
+                    <button class="back-btn" style="background:var(--primary);" onclick="checkCalc()">Kontrol Et</button>
+                    <button class="back-btn" onclick="genCalc()">Sonraki ➡️</button>
+                </div>
+                <div id="calc-res" style="margin-top:20px; font-weight:bold; font-size:1.2rem; min-height:30px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+        <div class="header-bar"><button class="back-btn" onclick="goHome()">🏠 Çıkış</button><h3>Staj Sınavı</h3><div id="quiz-score" style="color:var(--primary); font-weight:bold;">Puan: 0</div></div>
+        <div class="sim-stage" style="background:var(--bg);">
+            <div class="content-box">
+                <h2 id="quiz-q" style="color:white; margin-bottom:30px;">Soru...</h2>
+                <div id="quiz-opts"></div>
+                <div id="quiz-feed" style="margin-top:20px; font-weight:bold; font-size:1.2rem;"></div>
+                <button id="quiz-next" class="back-btn" style="margin-top:20px; display:none; width:100%; background:var(--primary);" onclick="nextQuiz()">Sonraki Soru ➡️</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- NAVİGASYON ---
+    function goHome() {
+        document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+        document.getElementById('main-menu').style.display = 'flex';
+    }
+    function openSim() { hideAll(); document.getElementById('screen-sim').style.display = 'flex'; newPatient(); }
+    function openCalc() { hideAll(); document.getElementById('screen-calc').style.display = 'flex'; genCalc(); }
+    function openQuiz() { hideAll(); document.getElementById('screen-quiz').style.display = 'flex'; startQuiz(); }
+    function hideAll() { document.getElementById('main-menu').style.display = 'none'; }
+
+    // --- SİMÜLASYON MOTORU (20 FARKLI SENARYO) ---
+    const conditions = [
+        // KLASİKLER
+        { id: "KOAH", emoji: "😮‍💨", comp: "Nefes alamıyorum, hava açlığı çekiyorum!", hr: [100,120], bp: [130,150], spo2: [82,88], temp: [36,37], sugar: [90,120], desc: "KOAH Alevlenme" },
+        { id: "MI", emoji: "💔", comp: "Göğsümde fil oturuyor, sol kolum ağrıyor.", hr: [110,140], bp: [150,180], spo2: [92,95], temp: [36,37], sugar: [100,160], desc: "Akut MI (Kalp Krizi)" },
+        { id: "PNEUMONIA", emoji: "🤒", comp: "Yan ağrım var, çok üşüyorum.", hr: [100,130], bp: [110,130], spo2: [88,93], temp: [38.5, 40], sugar: [90,120], desc: "Pnömoni (Zatürre)" },
+        { id: "GI_BLEED", emoji: "🤮", comp: "Kahve telvesi gibi kustum.", hr: [110,130], bp: [80,100], spo2: [94,98], temp: [36,37], sugar: [80,110], desc: "GİS Kanama (Mide)" },
+        { id: "HYPO_GLY", emoji: "🥴", comp: "Ellerim titriyor, soğuk terliyorum.", hr: [90,115], bp: [110,130], spo2: [96,99], temp: [36,36.5], sugar: [30,55], desc: "Hipoglisemi" },
+        
+        // ZORLULAR
+        { id: "HYPER_GLY", emoji: "🍬", comp: "Çok su içiyorum, ağzım kuruyor.", hr: [90,110], bp: [100,120], spo2: [95,98], temp: [36,37], sugar: [350,500], desc: "Hiperglisemi (DKA)" },
+        { id: "POSTOP_BLEED", emoji: "🩸", comp: "Ameliyat yerimden sıcak bir şeyler akıyor...", hr: [120,150], bp: [70,90], spo2: [93,96], temp: [36,37], sugar: [90,120], desc: "Post-Op Kanama" },
+        { id: "HEART_FAIL", emoji: "🌊", comp: "Düz yatamıyorum, ayaklarım şişti.", hr: [80,100], bp: [160,190], spo2: [85,90], temp: [36,37], sugar: [100,140], desc: "Kalp Yetmezliği" },
+        { id: "DEHYDRATION", emoji: "🌵", comp: "Günlerdir su içmedim, dilim kurudu.", hr: [100,120], bp: [90,100], spo2: [96,99], temp: [37,38], sugar: [90,110], desc: "Dehidratasyon" },
+        { id: "SEPSIS", emoji: "🦠", comp: "Çok kötüyüm, bilincim gidiyor...", hr: [130,160], bp: [80,90], spo2: [90,94], temp: [39,41], sugar: [150,200], desc: "Sepsis (Enfeksiyon)" },
+
+        // YENİ EKLENEN 10 SENARYO
+        { id: "ASTHMA", emoji: "💨", comp: "Göğsümden ıslık sesi geliyor, sıkıştım.", hr: [110,130], bp: [130,150], spo2: [88,92], temp: [36,37], sugar: [90,120], desc: "Astım Atağı" },
+        { id: "PANIC", emoji: "😱", comp: "Kalbim duracak, ölüyorum, ellerim uyuşuyor!", hr: [120,140], bp: [140,160], spo2: [99,100], temp: [36,37], sugar: [90,110], desc: "Panik Atak" },
+        { id: "RENAL_COLIC", emoji: "😖", comp: "Böğrümde bıçak saplanır gibi ağrı var!", hr: [100,120], bp: [150,170], spo2: [96,99], temp: [36,37], sugar: [90,120], desc: "Böbrek Taşı" },
+        { id: "ANAPHYLAXIS", emoji: "🐝", comp: "Arı soktu, boğazım şişiyor, sesim kısıldı.", hr: [130,150], bp: [70,90], spo2: [88,92], temp: [36,37], sugar: [90,120], desc: "Anaflaksi (Alerji)" },
+        { id: "STROKE", emoji: "🧠", comp: "Sağ kolum tutmuyor, konuşamıyorum...", hr: [80,100], bp: [180,220], spo2: [94,98], temp: [36,37], sugar: [100,140], desc: "İnme (Felç)" },
+        { id: "BURN", emoji: "🔥", comp: "Üzerime kaynar su döküldü!", hr: [110,130], bp: [100,120], spo2: [96,99], temp: [36,37], sugar: [90,120], desc: "Yanık Vakası" },
+        { id: "GASTRO", emoji: "🚽", comp: "Sürekli kusuyorum ve ishalim var.", hr: [100,120], bp: [90,110], spo2: [96,99], temp: [37.5, 38.5], sugar: [80,100], desc: "Gastroenterit" },
+        { id: "APPENDICITIS", emoji: "🤕", comp: "Karnımın sağ alt tarafı çok ağrıyor.", hr: [90,110], bp: [110,130], spo2: [97,99], temp: [37.5, 38.5], sugar: [90,120], desc: "Apandisit" },
+        { id: "HYPERTENSION", emoji: "🤯", comp: "Burnum kanıyor, ensemde ağrı var.", hr: [80,100], bp: [190,230], spo2: [96,99], temp: [36,37], sugar: [90,130], desc: "Hipertansif Kriz" },
+        { id: "OVERDOSE", emoji: "💊", comp: "(Hasta yakınları getirdi) Uyanmıyor...", hr: [50,60], bp: [90,110], spo2: [85,90], temp: [35,36], sugar: [70,100], desc: "İlaç Zehirlenmesi" }
+    ];
+
+    const names = ["Ahmet", "Mehmet", "Ayşe", "Fatma", "Hüseyin", "Zeynep", "Mustafa", "Emine", "Ali", "Hatice", "Selin", "Burak", "Ceren", "Deniz"];
+    let pt = {}; 
+    let isBusy = false;
+
+    function newPatient() {
+        const c = conditions[Math.floor(Math.random() * conditions.length)];
+        pt = {
+            name: names[Math.floor(Math.random()*names.length)],
+            id: c.id, desc: c.desc, emoji: c.emoji, comp: c.comp,
+            hr: rand(c.hr), bp: rand(c.bp), spo2: rand(c.spo2), temp: rand(c.temp), sugar: rand(c.sugar),
+            isDead: false
+        };
+        updateUI();
+        toast("Yeni Vaka Geldi", "neutral");
+    }
+
+    function rand(r) { return Math.floor(Math.random() * (r[1] - r[0] + 1)) + r[0]; }
+    function tab(id) {
+        document.querySelectorAll('.action-grid').forEach(g => g.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.tab-link').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    function act(action, time) {
+        if(isBusy || pt.isDead) return;
+        isBusy = true;
+        document.getElementById('loader').style.display = 'flex';
+        document.getElementById('load-fill').style.width = '0%';
+        document.getElementById('load-fill').style.transition = `width ${time}s linear`;
+        setTimeout(() => document.getElementById('load-fill').style.width = '100%', 50);
+
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+            isBusy = false;
+            applyLogic(action);
+        }, time * 1000);
+    }
+
+    // --- 20 VAKA İÇİN MANTIK ---
+    function applyLogic(act) {
+        let msg = ""; let type = "neutral";
+        
+        // ÖLÇÜM & TANI
+        if(act === 'gluko') { 
+            document.getElementById('v-sugar').innerText = pt.sugar; 
+            document.getElementById('v-sugar').style.color="var(--success)"; 
+            msg=`Şeker: ${pt.sugar}`; 
+        }
+        else if(act === 'anamnez') { msg = `Tanı: ${pt.desc}`; }
+        else if(act === 'ekg') { msg = pt.id === "MI" ? "ST Elevasyonu (Kriz!)" : "Normal Sinüs Ritmi"; if(pt.id==="MI") type="bad"; }
+        else if(act === 'palpasyon') {
+             if(pt.id==="APPENDICITIS") msg="Sağ alt kadranda hassasiyet var!";
+             else if(pt.id==="BURN") msg="Ciltte bül ve kızarıklık var.";
+             else msg="Batın rahat, cilt normal.";
+        }
+        else if(act === 'yara') { msg = pt.id === "POSTOP_BLEED" ? "Yara kanıyor!" : "Yara temiz."; }
+
+        // TEDAVİLER
+        else if(act === 'parol') {
+            if(pt.temp > 37.5 || pt.id==="MI" || pt.id==="RENAL_COLIC" || pt.id==="BURN") { 
+                pt.temp = Math.max(36.5, pt.temp-1); msg="Ağrı/Ateş kontrolü sağlandı."; type="good"; 
+            } else { msg="Parol verildi."; }
+        }
+        else if(act === 'sivi') {
+            if(pt.id === "HEART_FAIL" || pt.bp > 160) { killPt("Akciğer Ödemi (Sıvı Yüklemesi)"); return; }
+            if(["GI_BLEED","POSTOP_BLEED","DEHYDRATION","SEPSIS","ANAPHYLAXIS","GASTRO","BURN","RENAL_COLIC"].includes(pt.id)) {
+                pt.bp += 10; pt.hr -= 10; msg="Damar yolu dolduruldu, tansiyon iyi."; type="good";
+            } else { msg="Serum takıldı."; pt.bp += 5; }
+        }
+        else if(act === 'antibiyotik') {
+            if(["PNEUMONIA","SEPSIS","APPENDICITIS","GASTRO"].includes(pt.id)) { pt.temp -= 0.5; msg="Enfeksiyon tedavisi."; type="good"; }
+            else { msg="Gereksiz antibiyotik."; type="bad"; }
+        }
+        else if(act === 'pantpas') {
+            if(pt.id === "GI_BLEED") { msg="Kanama kontrolü."; type="good"; } else { msg="Mide koruyucu yapıldı."; }
+        }
+        else if(act === 'npo') {
+            if(["GI_BLEED","APPENDICITIS","STROKE"].includes(pt.id)) { msg="Oral alım kesildi (Doğru)."; type="good"; }
+            else if(pt.id === "HYPO_GLY") { killPt("Hipoglisemik hasta aç bırakılmaz!"); return; }
+            else { msg="Hasta aç bırakıldı."; }
+        }
+        else if(act === 'insulin') {
+            if(pt.sugar < 70) { killPt("Hipoglisemik Koma (Yanlış İlaç)"); return; }
+            if(pt.sugar > 250) { pt.sugar -= 100; msg="İnsülin etkili."; type="good"; }
+            else { msg="Gereksiz İnsülin."; type="bad"; }
+        }
+        else if(act === 'sok') { 
+             if(pt.bp < 90) { pt.bp += 10; msg="Şok pozisyonu verildi."; type="good"; }
+             else if(["HEART_FAIL","KOAH","ASTHMA"].includes(pt.id)) { msg="HATA! Solunum hastası yatırılmaz!"; pt.spo2 -= 15; type="bad"; }
+        }
+        else if(act === 'pozisyon') {
+             if(["KOAH","HEART_FAIL","ASTHMA","PNEUMONIA","STROKE"].includes(pt.id)) { pt.spo2 += 5; msg="Rahatladı (Fowler)."; type="good"; }
+             else if(pt.bp < 90) { msg="Hipotansiyonda oturtulmaz!"; pt.bp -= 10; type="bad"; }
+        }
+        else if(act === 'oksijen') {
+            if(pt.id==="PANIC") { msg="Panik atakta Oksijen verilmez!"; type="bad"; } // Panik atak istisnası
+            else { pt.spo2 = Math.min(99, pt.spo2 + 5); msg="Oksijen verildi."; type="good"; }
+        }
+        else if(act === 'lasix') {
+             if(pt.id === "HEART_FAIL" || pt.id==="HYPERTENSION") { pt.bp -= 15; pt.spo2 += 5; msg="Ödem/Tansiyon düştü."; type="good"; }
+             else if(pt.bp < 100) { killPt("Şok (Tansiyon düşükken Lasix)"); return; }
+        }
+        else if(act === 'dilalti') {
+             if(pt.id === "MI" || pt.id === "HYPERTENSION") { pt.bp -= 15; msg="Ağrı/Tansiyon azaldı."; type="good"; }
+             else if(pt.bp < 100) { killPt("Şok (Hipotansiyonda Dilaltı)"); return; }
+        }
+
+        updateUI();
+        toast(msg, type);
+        checkWin();
+    }
+
+    function killPt(reason) {
+        pt.isDead = true;
+        document.getElementById('p-emoji').innerText = "💀";
+        document.getElementById('p-status').innerText = "EX OLDU: " + reason;
+        document.getElementById('p-status').style.color = "var(--error)";
+        toast("HASTA KAYBEDİLDİ!", "bad");
+    }
+
+    function checkWin() {
+        if(pt.isDead) return;
+        if(pt.spo2 > 92 && pt.bp > 100 && pt.bp < 150 && pt.hr < 100 && pt.temp < 38 && pt.sugar > 70 && pt.sugar < 200) {
+            document.getElementById('p-status').innerText = "TABURCU EDİLEBİLİR ✅";
+            document.getElementById('p-status').style.color = "var(--success)";
+            document.getElementById('p-emoji').innerText = "🥰";
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('p-name').innerText = pt.name;
+        document.getElementById('p-comp').innerText = `"${pt.comp}"`;
+        document.getElementById('p-emoji').innerText = pt.emoji;
+        if(!pt.isDead) document.getElementById('p-status').innerText = "Stabil Değil / Müdahale Bekleniyor";
+        
+        document.getElementById('v-hr').innerText = pt.hr;
+        document.getElementById('v-bp').innerText = pt.bp;
+        document.getElementById('v-spo2').innerText = pt.spo2 + "%";
+        
+        const elSpo = document.getElementById('v-spo2');
+        if(pt.spo2 < 90) elSpo.classList.add('crit'); else elSpo.classList.remove('crit');
+    }
+
+    function toast(msg, type) {
+        const t = document.getElementById('toast');
+        t.innerText = msg; t.style.opacity = 1; t.style.transform = "translateY(0)";
+        t.style.borderLeftColor = type === 'good' ? "var(--success)" : (type === 'bad' ? "var(--error)" : "#fff");
+        setTimeout(() => { t.style.opacity = 0; t.style.transform = "translateY(-20px)"; }, 3000);
+    }
+
+    // --- DOZ HESAPLAMA ---
+    let calcAns = 0;
+    function genCalc() {
+        document.getElementById('calc-res').innerText = ""; document.getElementById('calc-in').value = "";
+        const drug = ["Ampisilin", "Gentamisin", "Prednol"][Math.floor(Math.random()*3)];
+        const handDose = [500, 1000, 250][Math.floor(Math.random()*3)];
+        const handMl = [1, 2, 5, 10][Math.floor(Math.random()*4)];
+        const order = handDose * (Math.random() > 0.5 ? 0.5 : 0.25);
+        calcAns = (order * handMl) / handDose;
+        document.getElementById('calc-q').innerHTML = `<strong>${drug}</strong><br>İstem: ${order} mg<br>Elde: ${handDose} mg / ${handMl} ml<br>Kaç ml?`;
+    }
+    function checkCalc() {
+        let val = parseFloat(document.getElementById('calc-in').value);
+        let res = document.getElementById('calc-res');
+        if(val === calcAns) { res.innerText = "✅ DOĞRU!"; res.style.color="var(--success)"; }
+        else { res.innerText = "❌ YANLIŞ! Cevap: " + calcAns; res.style.color="var(--error)"; }
+    }
+
+    // --- QUIZ & ÇIKIŞ MANTIĞI ---
+    const questions = [
+        { q: "IM Enjeksiyon için en güvenli bölge?", a: ["Ventrogluteal", "Dorsogluteal", "Deltoid"], t: 0 },
+        { q: "Yetişkin normal nabız değeri?", a: ["40-60", "60-100", "100-120"], t: 1 },
+        { q: "Stetoskop nereye konur?", a: ["Radial Arter", "Brakial Arter", "Karotis"], t: 1 },
+        { q: "Ateşi 38.5 derece olan hasta?", a: ["Hipotermi", "Subfebril", "Hipertermi"], t: 2 }
+    ];
+    let qIdx = 0; let score = 0;
+
+    function startQuiz() { qIdx = 0; score = 0; loadQ(); document.getElementById('quiz-score').innerText = "Puan: 0"; }
+    
+    function loadQ() {
+        if(qIdx >= questions.length) {
+            document.getElementById('quiz-q').innerText = "🎉 SINAV BİTTİ!";
+            document.getElementById('quiz-opts').innerHTML = "";
+            document.getElementById('quiz-feed').innerText = "Toplam Puan: " + score;
+            let btn = document.getElementById('quiz-next');
+            btn.style.display = 'block'; btn.innerText = "🏠 ANA MENÜYE DÖN"; btn.style.background = "#333";
+            btn.onclick = goHome;
+            return;
+        }
+        let q = questions[qIdx];
+        document.getElementById('quiz-q').innerText = (qIdx+1) + ") " + q.q;
+        let html = "";
+        q.a.forEach((opt, i) => { html += `<button class="quiz-opt" onclick="checkQ(this, ${i})">${opt}</button>`; });
+        document.getElementById('quiz-opts').innerHTML = html;
+        document.getElementById('quiz-feed').innerText = "";
+        document.getElementById('quiz-next').style.display = 'none';
+        let btn = document.getElementById('quiz-next'); btn.innerText = "Sonraki Soru ➡️"; btn.style.background = "var(--primary)"; btn.onclick = nextQuiz;
+    }
+
+    function checkQ(btn, ansIdx) {
+        let q = questions[qIdx];
+        let opts = document.querySelectorAll('.quiz-opt');
+        opts.forEach(o => o.disabled = true);
+        if(ansIdx === q.t) { btn.classList.add('correct'); score += 25; document.getElementById('quiz-feed').innerText = "✅ Doğru!"; }
+        else { btn.classList.add('wrong'); opts[q.t].classList.add('correct'); document.getElementById('quiz-feed').innerText = "❌ Yanlış!"; }
+        document.getElementById('quiz-score').innerText = "Puan: " + score;
+        document.getElementById('quiz-next').style.display = 'inline-block';
+    }
+    function nextQuiz() { qIdx++; loadQ(); }
+
+</script>
+</body>
+</html>
